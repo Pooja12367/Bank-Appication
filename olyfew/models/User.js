@@ -19,6 +19,7 @@ const userSchema = new mongoose.Schema({
   pin: { type: String, required: true },
   password: { type: String, required: true },
   balance: { type: Number, default: 100 },
+  isAdmin: { type: Boolean, default: false },
   createdAt: { type: Date, default: Date.now },
   transactions: { type: [transactionSchema], default: [] },
 });
