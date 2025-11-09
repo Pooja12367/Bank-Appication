@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bank App – Dashboard</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* Minimalist Blue Theme */
+    :root {
+      --primary-blue: #1a73e8;
+      --primary-blue-hover: #0d62d0;
+      --light-blue: #e8f0fe;
+      --dark-text: #000000;
+      --medium-text: #333333;
+      --light-text: #666666;
+      --border-color: #e0e0e0;
+      --background: #ffffff;
+      --card-bg: #ffffff;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+      background-color: var(--background);
+      color: var(--dark-text);
+      line-height: 1.6;
+    }
+    
+    /* Header Styles */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 24px;
+      background: var(--background);
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    
+    .mobile-menu-btn {
+      background: none;
+      border: none;
+      font-size: 1.2em;
+      cursor: pointer;
+      color: var(--primary-blue);
+      display: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .mobile-menu-btn:hover {
+      background: var(--light-blue);
+    }
+    
+    .logo {
+      font-size: 1.4em;
+      font-weight: 600;
+      color: var(--primary-blue);
+    }
+    
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    
+    .profile-container {
+      position: relative;
+    }
+    
+    .profile-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 12px;
+      border-radius: 24px;
+      transition: background 0.2s;
+    }
+    
+    .profile-btn:hover {
+      background: var(--light-blue);
+    }
+    
+    .profile-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--primary-blue);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 0.9em;
+    }
+    
+    .profile-name {
+      font-size: 0.95em;
+      color: var(--medium-text);
+      font-weight: 500;
+    }
+    
+    .dropdown-arrow {
+      font-size: 0.7em;
+      color: var(--light-text);
+    }
+    
+    .profile-dropdown {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      width: 220px;
+      display: none;
+      z-index: 1000;
+      margin-top: 8px;
+    }
+    
+    .profile-dropdown.show {
+      display: block;
+    }
+    
+    .dropdown-header {
+      padding: 16px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    
+    .dropdown-name {
+      font-weight: 600;
+      margin: 0 0 4px 0;
+      color: var(--dark-text);
+    }
+    
+    .dropdown-phone {
+      font-size: 0.85em;
+      color: var(--light-text);
+      margin: 0;
+    }
+    
+    .dropdown-menu {
+      list-style: none;
+      padding: 8px 0;
+      margin: 0;
+    }
+    
+    .dropdown-menu li {
+      padding: 0;
+    }
+    
+    .dropdown-menu a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      text-decoration: none;
+      color: var(--medium-text);
+      transition: background 0.2s;
+      font-size: 0.9em;
+    }
+    
+    .dropdown-menu a:hover {
+      background: var(--light-blue);
+      color: var(--primary-blue);
+    }
+    
+    .dropdown-menu i {
+      width: 18px;
+      text-align: center;
+    }
+    
+    .dropdown-divider {
+      height: 1px;
+      background: var(--border-color);
+      margin: 8px 0;
+    }
+    
+    /* Main Layout */
+    .main-container {
+      display: flex;
+      min-height: calc(100vh - 60px);
+    }
+    
+    /* Sidebar Styles */
+    .sidebar {
+      width: 240px;
+      background: var(--background);
+      border-right: 1px solid var(--border-color);
+      padding: 20px 0;
+      transition: all 0.3s ease;
+      flex-shrink: 0;
+    }
+    
+    .sidebar.collapsed {
+      width: 60px;
+    }
+    
+    .sidebar-toggle {
+      background: none;
+      border: none;
+      font-size: 1.2em;
+      cursor: pointer;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: flex-end;
+      width: 100%;
+      color: var(--light-text);
+      transition: color 0.2s;
+    }
+    
+    .sidebar-toggle:hover {
+      color: var(--primary-blue);
+    }
+    
+    .sidebar-menu {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    
+    .sidebar-menu li {
+      padding: 0;
+    }
+    
+    .sidebar-menu a {
+      display: flex;
+      align-items: center;
+      padding: 14px 20px;
+      text-decoration: none;
+      color: var(--medium-text);
+      transition: all 0.2s;
+      white-space: nowrap;
+      font-size: 0.95em;
+    }
+    
+    .sidebar-menu a:hover {
+      background: var(--light-blue);
+      color: var(--primary-blue);
+    }
+    
+    .sidebar-menu a.active {
+      background: var(--light-blue);
+      color: var(--primary-blue);
+      font-weight: 500;
+    }
+    
+    .sidebar-menu i {
+      margin-right: 15px;
+      font-size: 1.1em;
+      width: 20px;
+      text-align: center;
+    }
+    
+    .sidebar-menu span {
+      transition: opacity 0.3s;
+    }
+    
+    .sidebar.collapsed .sidebar-menu span {
+      opacity: 0;
+      width: 0;
+      overflow: hidden;
+    }
+    
+    .sidebar.collapsed .sidebar-menu i {
+      margin-right: 0;
+      width: 100%;
+    }
+    
+    /* Main Content Styles */
+    .main-content {
+      flex: 1;
+      padding: 24px;
+      overflow-y: auto;
+    }
+    
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+    
+    .card h2 {
+      font-size: 1.3em;
+      font-weight: 600;
+      margin-bottom: 20px;
+      color: var(--dark-text);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .card h2 i {
+      color: var(--primary-blue);
+    }
+    
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+    
+    .balance-card {
+      background: linear-gradient(135deg, var(--primary-blue), #0d47a1);
+      color: white;
+      padding: 24px;
+      border-radius: 8px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+    
+    .balance-card h2 {
+      color: white;
+      opacity: 0.9;
+      font-size: 1.1em;
+      font-weight: 500;
+    }
+    
+    .balance-amount {
+      font-size: 2.2em;
+      font-weight: 700;
+      margin: 15px 0;
+    }
+    
+    .balance-card > div:last-child {
+      font-size: 0.85em;
+      opacity: 0.9;
+    }
+    
+    .section-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+    
+    /* Action Grid Styles */
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 16px;
+      margin: 24px 0;
+    }
+    
+    .action-btn {
+      background: var(--background);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    
+    .action-btn:hover {
+      border-color: var(--primary-blue);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(26, 115, 232, 0.1);
+    }
+    
+    .action-icon {
+      font-size: 1.4em;
+      color: var(--primary-blue);
+    }
+    
+    .action-label {
+      font-size: 0.85em;
+      text-align: center;
+      color: var(--medium-text);
+      font-weight: 500;
+    }
+    
+    .transaction-summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 20px;
+      text-align: center;
+      margin: 20px 0;
+    }
+    
+    .summary-item {
+      padding: 12px;
+    }
+    
+    .summary-item > div:first-child {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 0.9em;
+      color: var(--medium-text);
+      margin-bottom: 8px;
+    }
+    
+    .summary-number {
+      font-size: 1.4em;
+      font-weight: 700;
+      color: var(--primary-blue);
+    }
+    
+    /* Form Elements */
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+      color: var(--medium-text);
+      font-size: 0.9em;
+    }
+    
+    input, select {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 0.95em;
+      margin-bottom: 16px;
+      background: var(--background);
+      color: var(--dark-text);
+    }
+    
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary-blue);
+      box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.2);
+    }
+    
+    button {
+      background: var(--primary-blue);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 12px 20px;
+      font-size: 0.95em;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    
+    button:hover {
+      background: var(--primary-blue-hover);
+    }
+    
+    .msg {
+      padding: 12px;
+      border-radius: 6px;
+      margin: 16px 0;
+      font-size: 0.9em;
+    }
+    
+    .msg.success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+    
+    .msg.error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+    
+    /* Table Styles */
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+    }
+    
+    .table th {
+      text-align: left;
+      padding: 12px 16px;
+      font-weight: 600;
+      color: var(--medium-text);
+      font-size: 0.85em;
+      border-bottom: 1px solid var(--border-color);
+    }
+    
+    .table td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 0.9em;
+    }
+    
+    .table tr:last-child td {
+      border-bottom: none;
+    }
+    
+    .badge {
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 0.75em;
+      font-weight: 600;
+    }
+    
+    .badge.in {
+      background: #d4edda;
+      color: #155724;
+    }
+    
+    .badge.out {
+      background: #f8d7da;
+      color: #721c24;
+    }
+    
+    .badge.other {
+      background: #e2e3e5;
+      color: #383d41;
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+      .mobile-menu-btn {
+        display: flex;
+      }
+      
+      .profile-name {
+        display: none;
+      }
+      
+      .sidebar {
+        position: fixed;
+        height: 100%;
+        z-index: 1000;
+        transform: translateX(-100%);
+      }
+      
+      .sidebar.active {
+        transform: translateX(0);
+      }
+      
+      .sidebar-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.5);
+        z-index: 999;
+      }
+      
+      .sidebar-overlay.active {
+        display: block;
+      }
+      
+      .top-bar {
+        padding: 12px 16px;
+      }
+      
+      .main-content {
+        padding: 16px;
+      }
+      
+      .card {
+        padding: 20px;
+      }
+      
+      .action-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+      }
+      
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .section-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    @media (max-width: 576px) {
+      .header-right {
+        gap: 12px;
+      }
+      
+      .action-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      
+      .transaction-summary {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+<!-- Header with Profile -->
+<header class="top-bar">
+  <div class="header-left">
+    <button class="mobile-menu-btn" id="mobileMenuBtn">
+      <i class="fas fa-bars"></i>
+    </button>
+    <div class="logo">MyBank</div>
+  </div>
+  
+  <div class="header-right">
+    <div class="profile-container">
+      <button class="profile-btn" id="profileBtn">
+        <div class="profile-avatar" id="profileAvatar">U</div>
+        <span class="profile-name" id="profileName">User</span>
+        <i class="fas fa-chevron-down dropdown-arrow"></i>
+      </button>
+      
+      <div class="profile-dropdown" id="profileDropdown">
+        <div class="dropdown-header">
+          <p class="dropdown-name" id="dropdownName">User Name</p>
+          <p class="dropdown-phone" id="dropdownPhone">Phone Number</p>
+        </div>
+        <ul class="dropdown-menu">
+          <li><a href="#" onclick="showSection('profile'); closeDropdown(); return false;">
+            <i class="fas fa-user"></i> Profile
+          </a></li>
+          <li><a href="#" onclick="showSection('password'); closeDropdown(); return false;">
+            <i class="fas fa-key"></i> Change Password
+          </a></li>
+          <li><div class="dropdown-divider"></div></li>
+          <li><a href="#" onclick="logout()">
+            <i class="fas fa-sign-out-alt"></i> Logout
+          </a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="main-container">
+  <!-- Sidebar -->
+  <div class="sidebar" id="sidebar">
+    <button class="sidebar-toggle" onclick="toggleSidebar()">
+      <i class="fas fa-arrow-left"></i>
+    </button>
+    <ul class="sidebar-menu">
+      <li><a href="#" onclick="showSection('dashboard'); closeDropdown(); return false;" class="active">
+        <i class="fas fa-chart-line"></i> <span>Dashboard</span>
+      </a></li>
+      <li><a href="#" onclick="showSection('profile'); closeDropdown(); return false;">
+        <i class="fas fa-user"></i> <span>Profile</span>
+      </a></li>
+      <li><a href="#" onclick="showSection('deposit'); closeDropdown(); return false;">
+        <i class="fas fa-money-bill-wave"></i> <span>Deposit</span>
+      </a></li>
+      <li><a href="#" onclick="showSection('withdraw'); closeDropdown(); return false;">
+        <i class="fas fa-money-check-alt"></i> <span>Withdraw</span>
+      </a></li>
+      <li><a href="#" onclick="showSection('transfer'); closeDropdown(); return false;">
+        <i class="fas fa-exchange-alt"></i> <span>Transfer</span>
+      </a></li>
+      <li><a href="#" onclick="showSection('topup'); closeDropdown(); return false;">
+        <i class="fas fa-mobile-alt"></i> <span>Mobile Top-up</span>
+      </a></li>
+      <li><a href="#" onclick="showSection('esewa'); closeDropdown(); return false;">
+        <i class="fas fa-wallet"></i> <span>Load eSewa</span>
+      </a></li>
+      <li><a href="#" onclick="showSection('password'); closeDropdown(); return false;">
+        <i class="fas fa-key"></i> <span>Change Password</span>
+      </a></li>
+      <li><a href="#" onclick="showSection('transactions'); closeDropdown(); return false;">
+        <i class="fas fa-list"></i> <span>Transactions</span>
+      </a></li>
+    </ul>
+  </div>
+  
+  <!-- Mobile sidebar overlay -->
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleMobileSidebar()"></div>
+  
+  <!-- Main Content -->
+  <div class="main-content">
+    <!-- Dashboard Overview Section -->
+    <div id="dashboardSection">
+      <div class="dashboard-grid">
+        <div class="balance-card">
+          <h2>Account Balance</h2>
+          <div id="balanceAmount" class="balance-amount">₹0</div>
+          <div>Last updated: <span id="lastUpdated"></span></div>
+        </div>
+        
+        <div class="card">
+          <h2><i class="fas fa-chart-bar"></i> Quick Summary</h2>
+          <div class="transaction-summary">
+            <div class="summary-item">
+              <div><i class="fas fa-arrow-down"></i> Deposits</div>
+              <div id="depositCount" class="summary-number">0</div>
+            </div>
+            <div class="summary-item">
+              <div><i class="fas fa-arrow-up"></i> Withdrawals</div>
+              <div id="withdrawalCount" class="summary-number">0</div>
+            </div>
+            <div class="summary-item">
+              <div><i class="fas fa-exchange-alt"></i> Transfers</div>
+              <div id="transferCount" class="summary-number">0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Quick Actions Section -->
+      <div class="card">
+        <h2><i class="fas fa-bolt"></i> Quick Actions</h2>
+        <div class="action-grid">
+          <button class="action-btn" onclick="showSection('deposit')">
+            <div class="action-icon">
+              <i class="fas fa-money-bill-wave"></i>
+            </div>
+            <div class="action-label">Deposit</div>
+          </button>
+          <button class="action-btn" onclick="showSection('withdraw')">
+            <div class="action-icon">
+              <i class="fas fa-money-check-alt"></i>
+            </div>
+            <div class="action-label">Withdraw</div>
+          </button>
+          <button class="action-btn" onclick="showSection('transfer')">
+            <div class="action-icon">
+              <i class="fas fa-exchange-alt"></i>
+            </div>
+            <div class="action-label">Transfer</div>
+          </button>
+          <button class="action-btn" onclick="showSection('topup')">
+            <div class="action-icon">
+              <i class="fas fa-mobile-alt"></i>
+            </div>
+            <div class="action-label">Mobile Top-up</div>
+          </button>
+          <button class="action-btn" onclick="showSection('esewa')">
+            <div class="action-icon">
+              <i class="fas fa-wallet"></i>
+            </div>
+            <div class="action-label">Load eSewa</div>
+          </button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Profile Section -->
+    <div class="card" id="profileSection" style="display: none;">
+      <h2><i class="fas fa-user"></i> Profile Information</h2>
+      <div id="profileBox" class="msg" style="text-align:left"></div>
+    </div>
+    
+    <!-- Financial Operations Section -->
+    <div class="section-grid">
+      <!-- Deposit -->
+      <div class="card" id="depositSection" style="display: none;">
+        <h2><i class="fas fa-money-bill-wave"></i> Deposit Funds</h2>
+        <label>Amount (₹)</label>
+        <input type="number" id="depositAmount" min="10" />
+        <button onclick="depositMoney()">Deposit</button>
+        <p id="depositMsg" class="msg"></p>
+      </div>
+
+      <!-- Withdraw -->
+      <div class="card" id="withdrawSection" style="display: none;">
+        <h2><i class="fas fa-money-check-alt"></i> Withdraw Funds</h2>
+        <label>Amount (₹)</label>
+        <input type="number" id="withdrawAmount" min="10" />
+        <label>PIN</label>
+        <input type="password" id="withdrawPin" />
+        <button onclick="withdrawMoney()">Withdraw</button>
+        <p id="withdrawMsg" class="msg"></p>
+      </div>
+
+      <!-- Transfer -->
+      <div class="card" id="transferSection" style="display: none;">
+        <h2><i class="fas fa-exchange-alt"></i> Transfer Money</h2>
+        <label>Recipient Phone</label>
+        <input type="text" id="transferPhone" />
+        <label>Amount (₹)</label>
+        <input type="number" id="transferAmount" />
+        <label>PIN</label>
+        <input type="password" id="transferPin" />
+        <label>Bank Type</label>
+        <select id="bankType">
+          <option value="same">Same Bank</option>
+          <option value="different">Different Bank (₹11 fee)</option>
+        </select>
+        <button onclick="transferMoney()">Transfer</button>
+        <p id="transferMsg" class="msg"></p>
+      </div>
+
+      <!-- Top-up -->
+      <div class="card" id="topupSection" style="display: none;">
+        <h2><i class="fas fa-mobile-alt"></i> Mobile Top-up</h2>
+        <label>Mobile Number</label>
+        <input type="text" id="topupPhone" />
+        <label>Amount (₹)</label>
+        <input type="number" id="topupAmount" />
+        <label>PIN</label>
+        <input type="password" id="topupPin" />
+        <button onclick="topupMobile()">Top-up</button>
+        <p id="topupMsg" class="msg"></p>
+      </div>
+
+      <!-- eSewa -->
+      <div class="card" id="esewaSection" style="display: none;">
+        <h2><i class="fas fa-wallet"></i> Load eSewa</h2>
+        <label>eSewa ID</label>
+        <input type="text" id="esewaId" />
+        <label>Amount (₹)</label>
+        <input type="number" id="esewaAmount" />
+        <label>PIN</label>
+        <input type="password" id="esewaPin" />
+        <button onclick="loadEsewa()">Load</button>
+        <p id="esewaMsg" class="msg"></p>
+      </div>
+    </div>
+
+    <!-- Change Password Section -->
+    <div class="card" id="passwordSection" style="display: none;">
+      <h2><i class="fas fa-key"></i> Change Password</h2>
+      <label>Old Password</label>
+      <input type="password" id="oldPassword" />
+      <label>New Password</label>
+      <input type="password" id="newPassword" />
+      <button onclick="changePassword()">Change</button>
+      <p id="changePassMsg" class="msg"></p>
+    </div>
+
+    <!-- Transactions Section -->
+    <div class="card" id="transactionsSection" style="display: none;">
+      <h2><i class="fas fa-list"></i> Recent Transactions</h2>
+      <div style="text-align: right; margin-bottom: 10px;">
+        <button onclick="loadTransactions()">
+          <i class="fas fa-sync-alt"></i> Refresh
+        </button>
+      </div>
+      <table class="table" id="txTable">
+        <thead>
+          <tr>
+            <th>Date/Time</th>
+            <th>Type</th>
+            <th>Details</th>
+            <th>Amount</th>
+            <th>Balance After</th>
+          </tr>
+        </thead>
+        <tbody id="txBody"><tr><td colspan="5">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script src="js/utils.js"></script>
+<script src="js/dashboard.js"></script>
+<script>
+  // Initialize profile data
+  function initProfileData() {
+    // Get user data from localStorage
+    const username = localStorage.getItem("username") || "User";
+    const phone = localStorage.getItem("phone") || "Phone";
+    
+    // Set profile avatar (first letter of name)
+    const firstLetter = username.charAt(0).toUpperCase();
+    document.getElementById("profileAvatar").textContent = firstLetter;
+    document.getElementById("profileName").textContent = username;
+    document.getElementById("dropdownName").textContent = username;
+    document.getElementById("dropdownPhone").textContent = phone;
+  }
+  
+  // Profile dropdown functions
+  function toggleDropdown() {
+    const dropdown = document.getElementById("profileDropdown");
+    dropdown.classList.toggle("show");
+  }
+  
+  function closeDropdown() {
+    const dropdown = document.getElementById("profileDropdown");
+    dropdown.classList.remove("show");
+  }
+  
+  // Close dropdown when clicking outside
+  document.addEventListener('click', function(event) {
+    const profileContainer = document.querySelector('.profile-container');
+    const dropdown = document.getElementById("profileDropdown");
+    
+    if (!profileContainer.contains(event.target)) {
+      dropdown.classList.remove("show");
+    }
+  });
+  
+  // Sidebar functions
+  function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const toggleBtn = sidebar.querySelector('.sidebar-toggle');
+    
+    sidebar.classList.toggle('collapsed');
+    const icon = toggleBtn.querySelector('i');
+    if (sidebar.classList.contains('collapsed')) {
+      icon.className = 'fas fa-arrow-right';
+    } else {
+      icon.className = 'fas fa-arrow-left';
+    }
+  }
+  
+  function toggleMobileSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+    
+    sidebar.classList.toggle('active');
+    overlay.classList.toggle('active');
+  }
+  
+  // Mobile menu button
+  document.getElementById('mobileMenuBtn').addEventListener('click', function() {
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+    
+    sidebar.classList.add('active');
+    overlay.classList.add('active');
+  });
+  
+  // Update active sidebar item
+  function updateActiveSidebar(sectionId) {
+    // Remove active class from all items
+    document.querySelectorAll('.sidebar-menu a').forEach(item => {
+      item.classList.remove('active');
+    });
+    
+    // Add active class to the current section
+    const activeItem = document.querySelector(`.sidebar-menu a[href="#"][onclick*="'${sectionId}'"]`);
+    if (activeItem) {
+      activeItem.classList.add('active');
+    }
+  }
+  
+  // Initialize profile when page loads
+  document.addEventListener('DOMContentLoaded', function() {
+    initProfileData();
+  });
+  
+  // Profile button click event
+  document.getElementById('profileBtn').addEventListener('click', function(e) {
+    e.stopPropagation();
+    toggleDropdown();
+  });
+</script>
+</body>
+</html>
